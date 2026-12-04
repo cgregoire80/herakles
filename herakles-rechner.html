@@ -105,6 +105,7 @@ function oracle(v,h,r,valid=true){
  const msg=(text,kind='')=>{const el=document.createElement('p');el.className='oracle-message '+kind;el.textContent=text;out.append(el);};
  const detail=(text)=>{const el=document.createElement('div');el.className='oracle-detail';el.textContent=text;out.append(el);return el;};
  if(!valid){msg('⚡ Zeus wittert einen Fehler!','bad');detail('Bitte nur ganze Zahlen im angegebenen Bereich eingeben.');return;}
+ if(h==null && defs.every(([k])=>v[k]==null)){msg('⚡ Die Götter erwarten eure ersten Heldentaten.');detail('Noch keine Werte für die Koordinatenberechnung eingegeben.');return;}
  if(!r.count){
   msg('⚡ Zeus wittert einen Fehler!','bad');
   const terms=[['S10','Γ−Λ',{g:1,l:-1}],['S10','Δ+Δ',{d:2}],['Final','Φ+Λ+Ξ',{p:1,l:1,x:1}],['Final','Γ+Ξ',{g:1,x:1}],['Final','Υ+Ξ',{u:1,x:1}],['Final','Σ−Ω',{s:1,w:-1}],['Final','Υ−Φ−Ω',{u:1,p:-1,w:-1}],['Final','Γ+Δ',{g:1,d:1}],['Final','Σ+Δ+Ω',{s:1,d:1,w:1}],['Final','Φ−Λ',{p:1,l:-1}]];
