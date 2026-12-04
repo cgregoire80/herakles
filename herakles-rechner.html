@@ -105,7 +105,8 @@ function oracle(v,h,r,valid=true){
  const msg=(text,kind='')=>{const el=document.createElement('p');el.className='oracle-message '+kind;el.textContent=text;out.append(el);};
  const detail=(text)=>{const el=document.createElement('div');el.className='oracle-detail';el.textContent=text;out.append(el);return el;};
  if(!valid){msg('⚡ Zeus wittert einen Fehler!','bad');detail('Bitte nur ganze Zahlen im angegebenen Bereich eingeben.');return;}
- if(h==null && defs.every(([k])=>v[k]==null)){msg('⚡ Die Götter erwarten eure ersten Heldentaten.');detail('Noch keine Werte für die Koordinatenberechnung eingegeben.');return;}
+ const n=defs.filter(([k])=>digit(v[k])).length;
+ if(h==null && n===0){msg('⚡ Die Götter erwarten eure ersten Heldentaten.');detail('Noch keine Werte für die Koordinatenberechnung eingegeben.');return;}
  if(!r.count){
   msg('⚡ Zeus wittert einen Fehler!','bad');
   const terms=[['S10','Γ−Λ',{g:1,l:-1}],['S10','Δ+Δ',{d:2}],['Final','Φ+Λ+Ξ',{p:1,l:1,x:1}],['Final','Γ+Ξ',{g:1,x:1}],['Final','Υ+Ξ',{u:1,x:1}],['Final','Σ−Ω',{s:1,w:-1}],['Final','Υ−Φ−Ω',{u:1,p:-1,w:-1}],['Final','Γ+Δ',{g:1,d:1}],['Final','Σ+Δ+Ω',{s:1,d:1,w:1}],['Final','Φ−Λ',{p:1,l:-1}]];
@@ -124,12 +125,24 @@ function oracle(v,h,r,valid=true){
   }
   return;
  }
+ const progressMessages=[
+  '⚡ Die Götter erwarten eure ersten Heldentaten.',
+  '⚡ Hermes weist euch den Weg.',
+  '⚡ Die Götter werden auf euch aufmerksam.',
+  '⚡ Apollon erhellt euren Pfad.',
+  '⚡ Athene erkennt euren Scharfsinn.',
+  '⚡ Nike wittert den Sieg.',
+  '⚡ Zeus ist beeindruckt.',
+  '⚡ Der Olymp ist zum Greifen nah!',
+  '🥳 Heldenstatus erreicht!'
+ ];
+ if(n<8)msg(progressMessages[n],'good');
+ detail(`${n} von 8 Finalwerten eingetragen. Alle bisherigen Angaben sind mathematisch miteinander vereinbar.`);
  let special=false;
  if(r.m10.size===1){msg('🐍 Die Hydra ist bezwungen!','good');special=true;}
  if(r.mf.size===1){msg('🏛️ Der Weg zum Olymp ist frei!','good');special=true;}
- if(defs.every(([k])=>digit(v[k]))){msg('🥳 Heldenstatus erreicht!','good');special=true;}
- if(!special){msg('⚡ Die Götter sind euch wohlgesonnen.');detail('Alle bisherigen Angaben sind mathematisch miteinander vereinbar.');}
- else detail('Rechnerisch gültig unter den bisherigen Annahmen – kein Fundnachweis.');
+ if(n===8){msg(progressMessages[n],'good');special=true;}
+ if(special)detail('Rechnerisch gültig unter den bisherigen Annahmen – kein Fundnachweis.');
 }
 
 function render(){const {v,h,valid}=read();updateFormulas(v);setMap('map10',null);setMap('mapFin',null);$('celebrate-s10').hidden=$('celebrate-fin').hidden=true;for(const k of [...defs.map(([k])=>k),'h2','lab'])$(k).dataset.filled=String($(k).value!=='');lastResult=null;$('allMap10').disabled=$('allMapFin').disabled=true;$('progress').textContent=`· ${Object.values(v).filter(digit).length}/8`;current={s10:null,fin:null};$('s10').textContent=$('fin').textContent='—';$('copy10').disabled=$('copyFin').disabled=true;$('checks').textContent='';$('status').className='status';if(!valid){$('status').textContent='Bitte nur ganze Zahlen im angegebenen Bereich eingeben.';$('status').classList.add('error');$('counts').textContent='';$('domains').textContent='';for(const id of ['list10','listf','listv'])$(id).replaceChildren();$('sum10').textContent='S10-Kandidaten';$('sumf').textContent='Final-Kandidaten';$('sumv').textContent='Variablenkombinationen';oracle(v,h,null,false);return;}const r=solve(v,h);lastResult=r;oracle(v,h,r);$('allMap10').disabled=!r.m10.size;$('allMapFin').disabled=!r.mf.size;const complete=ks=>ks.every(k=>v[k]!=null);for(const [name,ks,fn,map,copy] of [['s10',['g','d','l','x'],s10coord,r.m10,'copy10'],['fin',defs.map(([k])=>k),finalcoord,r.mf,'copyFin']]){if(complete(ks)){current[name]=fn(v);$(name).textContent=current[name]||'Ungültige Ziffern';}else if(map.size===1){current[name]=map.keys().next().value;$(name).textContent=current[name]+'\n(einziger Kandidat)';}else $(name).textContent='Noch nicht eindeutig';$(copy).disabled=!current[name]||!r.count;$('celebrate-'+name).hidden=$(copy).disabled;setMap(name==='s10'?'map10':'mapFin',r.count?current[name]:null);}
